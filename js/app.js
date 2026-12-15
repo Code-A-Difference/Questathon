@@ -1,10 +1,10 @@
 import { RunnerGame } from './game.js';
-import { MotionTracker, calibrationTarget, effortLevel } from './movement.js';
+import { MotionTracker, EASIEST_TARGET, GENTLE_STILL_LEVEL, calibrationTarget, effortLevel } from './movement.js';
 import { Renderer } from './renderer.js';
 import { CameraController } from './camera.js';
 
 const $ = id => document.getElementById(id);
-const ui = Object.fromEntries(['settings','duration','sensitivity','sensitivity-value','sensitivity-group','difficulty-help','movement-help','status','start-camera','start-demo','stage-message','message-title','message-copy','mode-badge','timer','energy-value','energy-meter','energy-fill','energy-note','distance','active-time','best-distance','best-mode','pause','end','scene-caption','game-hint','demo-controls','demo-move','camera-panel','camera-status','pose-overlay'].map(id => [id, $(id)]));
+const ui = Object.fromEntries(['settings','duration','sensitivity','sensitivity-value','sensitivity-group','difficulty-help','movement-help','status','easy-start','start-camera','start-demo','stage-message','message-title','message-copy','mode-badge','timer','energy-value','energy-meter','energy-fill','energy-note','distance','active-time','best-distance','best-mode','pause','end','scene-caption','game-hint','demo-controls','demo-move','camera-panel','camera-status','pose-overlay'].map(id => [id, $(id)]));
 const renderer = new Renderer($('game-canvas'));
 let phase = 'idle', mode = 'camera', game = null, tracker = null;
 let motion = 0, target = 60, lastPose = -Infinity, validPose = false;
@@ -115,6 +115,7 @@ function fail(error) {
   resetInput();
   ui['camera-panel'].hidden = true;
   ui['demo-controls'].hidden = true;
+  ui['easy-start'].hidden = true;
   ui.pause.disabled = true;
   lockSetup(false);
   status(errors[error.name] || error.message || 'Something went wrong. Start again or try the keyboard demo.', true);
@@ -137,6 +138,7 @@ async function start(requestedMode) {
   showBest();
   ui['demo-controls'].hidden = mode !== 'demo';
   ui['camera-panel'].hidden = mode !== 'camera';
+  ui['easy-start'].hidden = true;
   ui.pause.disabled = true;
   ui.pause.textContent = 'Pause';
   phase = mode === 'camera' ? 'loading' : 'countdown';
@@ -186,6 +188,7 @@ function finish(reason = 'finished') {
   posePoints = [];
   ui['camera-panel'].hidden = true;
   ui['demo-controls'].hidden = true;
+  ui['easy-start'].hidden = true;
   ui.pause.disabled = true;
   ui.pause.textContent = 'Pause';
   lockSetup(false);
@@ -237,11 +240,13 @@ function frame(now) {
     if (tracked) calibrationElapsed += dt;
     if (calibrationElapsed >= 8 && calibrationSamples.filter(n => n > 8).length >= 8) {
       target = calibrationTarget(calibrationSamples);
+      ui['easy-start'].hidden = true;
       phase = 'countdown';
       countdown = 0;
       status('Calibration complete. Get ready to move.');
     } else if (calibrationElapsed >= 8) {
-      message('Keep moving to calibrate', 'Move your arms a few more times so we can find your comfortable range.', '↗');
+      message('Keep moving to calibrate', 'Move your arms a few more times so we can find your comfortable range. Or use the gentle setting below the game, made for small movements.', '↗');
+      if (ui['easy-start'].hidden) { ui['easy-start'].hidden = false; status('Not enough movement seen yet. Keep moving, or choose Start with a gentle setting.'); }
     } else {
       message(tracked ? 'Calibrate your movement' : 'Step into view', tracked ? 'Keep moving comfortably. We’re learning your range.' : 'Keep your shoulders, elbows and wrists visible. Legs help in standing mode.', String(Math.max(1,Math.ceil(8-calibrationElapsed))));
     }
@@ -269,6 +274,16 @@ $('setup-form').addEventListener('submit', event => { event.preventDefault(); st
 ui['start-demo'].addEventListener('click', () => start('demo'));
 ui.pause.addEventListener('click', pause);
 ui.end.addEventListener('click', () => finish());
+ui['easy-start'].addEventListener('click', () => {
+  ui['easy-start'].hidden = true;
+  if (phase !== 'calibrating') return;
+  target = EASIEST_TARGET;
+  tracker.stillLevel = GENTLE_STILL_LEVEL;
+  phase = 'countdown';
+  countdown = 0;
+  ui.end.focus();
+  status('Gentle setting chosen: small movements count. Get ready to move.');
+});
 ui.settings.addEventListener('input', updatePreferences);
 ui['demo-move'].addEventListener('pointerdown', event => {
   if (mode !== 'demo' || !['countdown','running'].includes(phase) || manualPause) return;

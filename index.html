@@ -27,6 +27,8 @@
     </details>
   </header>
   <main id="main">
+    <p class="file-note" id="file-note" hidden><strong>Questathon cannot run from a double-clicked file.</strong> Browsers block parts of it. Open it on a website, or start a small local web server in this folder.</p>
+  <script>if (location.protocol === 'file:') document.getElementById('file-note').hidden = false;</script>
     <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="https://codeadifference.ct.ws/">Home</a></li><li><a href="https://codeadifference.ct.ws/#work">Tools</a></li><li aria-current="page">Questathon</li></ol></nav>
     <section class="intro" aria-labelledby="page-title">
       <h1 id="page-title">Questathon</h1>
@@ -42,7 +44,7 @@
           <div class="stage-message" id="stage-message"><span class="message-mark" aria-hidden="true">II</span><h2 id="message-title">Ready to play?</h2><p id="message-copy">Choose your break settings, then start the camera.<br>You can also try the demo without a camera.</p></div>
           <div class="scene-caption" id="scene-caption">Movement builds energy. Energy keeps you running.</div>
         </div>
-        <div class="game-toolbar"><span id="game-hint">Move to run. Pause whenever you need.</span><div class="toolbar-actions"><button id="pause" class="button-small" disabled>Pause</button><button id="end" class="button-small" disabled>Finish</button></div></div>
+        <div class="game-toolbar"><span id="game-hint">Move to run. Pause whenever you need.</span><div class="toolbar-actions"><button id="easy-start" class="button-small" type="button" hidden>Start with a gentle setting</button><button id="pause" class="button-small" disabled>Pause</button><button id="end" class="button-small" disabled>Finish</button></div></div>
         <div class="stats" aria-label="Session statistics">
           <div class="energy-stat"><div class="stat-label"><span>Movement energy</span><strong id="energy-value">0%</strong></div><div class="meter" role="progressbar" aria-label="Movement energy" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="energy-meter"><div id="energy-fill"></div></div><span class="stat-note" id="energy-note">Move to fill your meter</span></div>
           <div><span class="stat-label">Distance</span><strong class="stat-value"><span id="distance">0</span><small> m</small></strong></div>

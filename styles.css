@@ -300,3 +300,5 @@ kbd { font: inherit; padding: 1px 5px; border: 1px solid var(--rule); border-rad
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
 }
 [data-motion=off] *, [data-motion=off] *::before, [data-motion=off] *::after { scroll-behavior: auto !important; transition: none !important; }
+.file-note { margin: 16px auto; padding: 14px 18px; max-width: 1100px; border: 2px solid #8a5a00; border-radius: 12px; background: #fff3cd; color: #231a33; line-height: 1.5; }
+.file-note[hidden] { display: none; }
